@@ -75,6 +75,35 @@ TWINT has no direct merchant API; we use Stripe's `twint` payment method.
    complete the test payment. Credits are granted by the webhook (never by the
    client redirect), so payment can't be faked.
 
+## Run it on GitHub (Codespaces)
+
+You can run the **full app** (server + database) in the cloud without installing
+anything, using GitHub Codespaces:
+
+1. On the GitHub repo, click **Code → Codespaces → Create codespace on
+   `<branch>`**.
+2. Wait for it to build. It automatically starts a Postgres database, installs
+   dependencies, applies the schema, and seeds demo data (see
+   `.devcontainer/`).
+3. In the Codespace terminal, run:
+   ```bash
+   npm run dev
+   ```
+4. When prompted, **open the forwarded port 3000** in your browser. Visit
+   `/r/bella` for the demo site, or log in at `/login` with
+   `owner@example.com` / `password123`.
+
+Notes:
+- The preview URL works while the Codespace is running and is private to your
+  GitHub account by default (make port 3000 **Public** in the Ports tab to
+  share it). This is great for previewing — for a permanent public link, deploy
+  to Vercel (below).
+- For the **AI assistant**, add `ANTHROPIC_API_KEY` (Codespaces secret or
+  `.env`). For **payments**, add the `STRIPE_*` keys. The rest works without
+  them.
+- GitHub **Pages** can't host this app — it only serves static sites, and this
+  app needs a live server + database.
+
 ## Deploy to Vercel
 
 The app is Vercel-ready. You need a **Postgres database** and **Vercel Blob**

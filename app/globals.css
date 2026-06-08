@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #b45309;
+  --color-accent: #1f2937;
+  --color-background: #fffaf3;
+  --font-family: Georgia, "Times New Roman", serif;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Public restaurant sites opt into their theme via this wrapper. */
+.tenant-site {
+  background-color: var(--color-background);
+  font-family: var(--font-family);
+}

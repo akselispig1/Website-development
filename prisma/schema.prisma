@@ -1,17 +1,17 @@
 // Prisma schema for the restaurant website SaaS.
 //
-// Local dev uses SQLite. SQLite has no native JSON or enum types, so JSON blobs
-// (content/theme) are stored as TEXT and parsed/validated with Zod in
-// lib/schemas.ts, and "enum" fields (roles, statuses) are plain strings backed
-// by constants in code. Swapping `provider` to "postgresql" for production works
-// with the same models.
+// Uses PostgreSQL (works locally and on hosted providers like Neon / Vercel
+// Postgres / Supabase). JSON blobs (content/theme) are stored as text and
+// parsed/validated with Zod in lib/schemas.ts; "enum" fields (roles, statuses)
+// are plain strings backed by constants in code, keeping the schema simple and
+// portable.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

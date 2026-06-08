@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRestaurantBySlug } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
-import { readUpload } from "@/lib/storage";
+import { readUpload, isRemote } from "@/lib/storage";
 
 // Public: streams a restaurant's current menu PDF inline.
 export async function GET(
@@ -20,6 +20,11 @@ export async function GET(
   });
   if (!menu) {
     return new NextResponse("No menu", { status: 404 });
+  }
+
+  // Remote (Vercel Blob) files are public — redirect the viewer straight to them.
+  if (isRemote(menu.pdfPath)) {
+    return NextResponse.redirect(menu.pdfPath);
   }
 
   try {

@@ -42,12 +42,14 @@ npm install
 
 # 2. Configure env
 cp .env.example .env
+#   - set DATABASE_URL to a Postgres database (local Postgres, or a free
+#     hosted one such as Neon: https://neon.tech)
 #   - set ANTHROPIC_API_KEY to use the AI assistant
 #   - set STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET to test payments
 #   - SEED_FREE_TOKENS=true grants the demo restaurant credits for testing
 
 # 3. Create the database + seed demo data
-npx prisma migrate dev --name init
+npx prisma migrate dev
 npm run db:seed
 
 # 4. Run
@@ -73,6 +75,36 @@ TWINT has no direct merchant API; we use Stripe's `twint` payment method.
    complete the test payment. Credits are granted by the webhook (never by the
    client redirect), so payment can't be faked.
 
+## Deploy to Vercel
+
+The app is Vercel-ready. You need a **Postgres database** and **Vercel Blob**
+storage (for menu PDFs) — both have free tiers.
+
+1. **Push the repo to GitHub** (already done) and import it at
+   https://vercel.com/new → select this repository.
+2. **Add a Postgres database**: in the Vercel project, **Storage → Create →
+   Postgres** (or use [Neon](https://neon.tech)). Vercel sets `DATABASE_URL`
+   automatically; for an external DB, add it as an env var yourself.
+3. **Add Blob storage**: **Storage → Create → Blob**. This sets
+   `BLOB_READ_WRITE_TOKEN` automatically (used to store uploaded menu PDFs).
+4. **Add the remaining environment variables** (Project → Settings →
+   Environment Variables):
+   - `AUTH_SECRET` — run `openssl rand -base64 32`
+   - `APP_URL` and `AUTH_URL` — your deployment URL, e.g. `https://your-app.vercel.app`
+   - `ANTHROPIC_API_KEY` — for the AI assistant
+   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` — for TWINT payments
+   - (optional) `TOKENS_PER_CHF5`, `AI_TOKEN_MARKUP`, `AI_MODEL`
+5. **Deploy.** The build command (in `vercel.json`) runs
+   `prisma generate && prisma migrate deploy && next build`, so the database
+   schema is applied automatically on each deploy.
+6. **Point Stripe's webhook** at `https://your-app.vercel.app/api/billing/webhook`
+   (Stripe Dashboard → Developers → Webhooks) and copy its signing secret into
+   `STRIPE_WEBHOOK_SECRET`.
+
+> First-time data: the production DB starts empty. Sign up at `/signup` to
+> create the first restaurant (the `db:seed` script is for local demo data
+> only).
+
 ## URLs & SEO
 
 - **URLs (progressive model):** restaurants are served path-based at `/r/[slug]`
@@ -95,7 +127,9 @@ spot.
 
 ## Production notes
 
-- Switch `datasource db.provider` in `prisma/schema.prisma` to `postgresql` and
-  point `DATABASE_URL` at a Postgres database.
-- Replace `lib/storage.ts` with an S3/Blob implementation for durable PDF storage.
-- Set a strong `AUTH_SECRET` and the real `APP_URL`.
+- The database is **PostgreSQL** (`prisma/schema.prisma`); point `DATABASE_URL`
+  at your hosted Postgres. Migrations apply via `prisma migrate deploy`.
+- Menu PDFs use **Vercel Blob** automatically when `BLOB_READ_WRITE_TOKEN` is
+  set; otherwise they fall back to the local `storage/uploads` folder (dev only).
+  `lib/storage.ts` is the single place to swap in S3 if preferred.
+- Set a strong `AUTH_SECRET` and the real `APP_URL` / `AUTH_URL`.

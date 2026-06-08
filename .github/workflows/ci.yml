@@ -11,7 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Dummy values so Prisma generate / Next build don't fail on missing env.
-      DATABASE_URL: "file:./ci.db"
+      # The build does not connect to this DB (DB-touching pages are dynamic;
+      # the sitemap tolerates an unreachable DB), so a placeholder URL is fine.
+      DATABASE_URL: "postgresql://user:pass@localhost:5432/ci?schema=public"
       AUTH_SECRET: "ci-placeholder-secret-not-used-at-runtime"
       APP_URL: "http://localhost:3000"
     steps:

@@ -10,6 +10,8 @@ const credentialsSchema = z.object({
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  // Trust the deployment host (required on Vercel / behind a proxy).
+  trustHost: true,
   session: { strategy: "jwt" },
   pages: {
     signIn: "/login",

@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
+import { getBaseUrl } from "@/lib/site";
 
 function baseUrl() {
-  return process.env.APP_URL ?? "http://localhost:3000";
+  return getBaseUrl();
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

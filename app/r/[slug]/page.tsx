@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { getRestaurantBySlug } from "@/lib/tenant";
 import { parseContent, parseTheme } from "@/lib/schemas";
 import { RestaurantJsonLd } from "@/components/RestaurantJsonLd";
+import { getBaseUrl } from "@/lib/site";
 
 function baseUrl() {
-  return process.env.APP_URL ?? "http://localhost:3000";
+  return getBaseUrl();
 }
 
 export async function generateMetadata({

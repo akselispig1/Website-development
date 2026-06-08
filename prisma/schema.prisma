@@ -69,6 +69,17 @@ model Menu {
   @@index([restaurantId])
 }
 
+// Optional database-backed PDF storage. Used when no external blob store is
+// configured, so the app runs anywhere that has a Postgres database (Render,
+// Railway, Fly, Vercel, …) without a separate file-storage service. A Menu row
+// points at one of these via pdfPath = "db:<MenuFile.id>".
+model MenuFile {
+  id          String   @id @default(cuid())
+  data        Bytes
+  contentType String   @default("application/pdf")
+  createdAt   DateTime @default(now())
+}
+
 model Booking {
   id           String     @id @default(cuid())
   restaurantId String

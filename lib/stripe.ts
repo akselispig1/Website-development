@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { getBaseUrl } from "@/lib/site";
 
 // Payment layer is isolated here so a Swiss PSP could replace Stripe later.
 // We sell a single 5 CHF token bundle paid with TWINT.
@@ -18,5 +19,5 @@ export function getStripe(): Stripe {
 }
 
 export function appUrl(): string {
-  return process.env.APP_URL ?? "http://localhost:3000";
+  return getBaseUrl();
 }

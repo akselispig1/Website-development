@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { getBaseUrl } from "@/lib/site";
 
 function baseUrl() {
-  return process.env.APP_URL ?? "http://localhost:3000";
+  return getBaseUrl();
 }
 
 export default function robots(): MetadataRoute.Robots {

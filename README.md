@@ -104,6 +104,25 @@ Notes:
 - GitHub **Pages** can't host this app — it only serves static sites, and this
   app needs a live server + database.
 
+## Deploy to Render (simplest — app + database together)
+
+Render can provision the web app **and** a Postgres database from the
+`render.yaml` blueprint in this repo, and menu PDFs are stored in that database
+(no separate file-storage service needed).
+
+1. Sign in at **https://render.com** (Continue with GitHub).
+2. **New → Blueprint** → connect this repository. Render reads `render.yaml` and
+   shows a web service + a Postgres database to create.
+3. It auto-wires `DATABASE_URL`, generates `AUTH_SECRET`, and sets the site URL
+   automatically. The only field to fill in is **`ANTHROPIC_API_KEY`** (for the
+   AI assistant; leave the `STRIPE_*` ones blank until you want payments).
+4. Click **Apply**. After the build, open the service URL —
+   `https://restaurant-website-XXXX.onrender.com` — and sign up at `/signup`.
+
+> Free tier notes: the web service sleeps after inactivity (first visit wakes it,
+> ~30s), and the free database expires after ~90 days. Fine for trying it out;
+> upgrade the plans in `render.yaml` for production.
+
 ## Deploy to Vercel
 
 The app is Vercel-ready. You need a **Postgres database** and **Vercel Blob**
@@ -114,8 +133,10 @@ storage (for menu PDFs) — both have free tiers.
 2. **Add a Postgres database**: in the Vercel project, **Storage → Create →
    Postgres** (or use [Neon](https://neon.tech)). Vercel sets `DATABASE_URL`
    automatically; for an external DB, add it as an env var yourself.
-3. **Add Blob storage**: **Storage → Create → Blob**. This sets
-   `BLOB_READ_WRITE_TOKEN` automatically (used to store uploaded menu PDFs).
+3. **(Optional) Blob storage for PDFs**: by default menu PDFs are stored in the
+   Postgres database, so this isn't required. If you'd rather use Vercel Blob,
+   add **Storage → Create → Blob** (sets `BLOB_READ_WRITE_TOKEN`) and set
+   `FILE_STORAGE=blob`.
 4. **Add the remaining environment variables** (Project → Settings →
    Environment Variables):
    - `AUTH_SECRET` — run `openssl rand -base64 32`

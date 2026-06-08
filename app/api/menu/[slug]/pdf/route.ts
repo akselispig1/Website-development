@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRestaurantBySlug } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
-import { readUpload, isRemote } from "@/lib/storage";
+import { readUpload, readDbPdf, isRemote, isDbStored } from "@/lib/storage";
 
 // Public: streams a restaurant's current menu PDF inline.
 export async function GET(
@@ -28,7 +28,12 @@ export async function GET(
   }
 
   try {
-    const bytes = await readUpload(menu.pdfPath);
+    const bytes = isDbStored(menu.pdfPath)
+      ? await readDbPdf(menu.pdfPath)
+      : await readUpload(menu.pdfPath);
+    if (!bytes) {
+      return new NextResponse("File unavailable", { status: 404 });
+    }
     return new NextResponse(new Uint8Array(bytes), {
       headers: {
         "Content-Type": "application/pdf",

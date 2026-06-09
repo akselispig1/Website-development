@@ -1,0 +1,39 @@
+# Render Blueprint — one-click deploy of the web app + a Postgres database.
+# On Render: New → Blueprint → connect this repo. Render provisions both, wires
+# DATABASE_URL, auto-generates AUTH_SECRET, and sets APP_URL from the service
+# URL. You only need to paste ANTHROPIC_API_KEY (and STRIPE_* for payments).
+services:
+  - type: web
+    name: restaurant-website
+    runtime: node
+    plan: free
+    buildCommand: npm install && npx prisma migrate deploy && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: restaurant-db
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      # Menu PDFs are stored in the database, so no external file store is needed.
+      - key: FILE_STORAGE
+        value: db
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: claude-sonnet-4-6
+      - key: TOKENS_PER_CHF5
+        value: "500000"
+      - key: AI_TOKEN_MARKUP
+        value: "1.3"
+      # Stripe (TWINT) — add these later when you want live payments.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+
+databases:
+  - name: restaurant-db
+    plan: free

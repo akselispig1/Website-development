@@ -1,0 +1,135 @@
+// Prisma schema for the restaurant website SaaS.
+//
+// Uses PostgreSQL (works locally and on hosted providers like Neon / Vercel
+// Postgres / Supabase). JSON blobs (content/theme) are stored as text and
+// parsed/validated with Zod in lib/schemas.ts; "enum" fields (roles, statuses)
+// are plain strings backed by constants in code, keeping the schema simple and
+// portable.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String?
+  passwordHash String
+  memberships  Membership[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Restaurant {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  // Reserved for the future URL upgrade (subdomain/custom domain). Unused in MVP.
+  customDomain String?  @unique
+  // JSON blobs validated by Zod (lib/schemas.ts).
+  content      String   // RestaurantContent
+  theme        String   // RestaurantTheme
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships   Membership[]
+  menus         Menu[]
+  bookings      Booking[]
+  creditBalance CreditBalance?
+  creditLedger  CreditLedger[]
+  payments      Payment[]
+}
+
+model Membership {
+  id           String     @id @default(cuid())
+  userId       String
+  restaurantId String
+  role         String     @default("OWNER") // OWNER | STAFF
+  createdAt    DateTime   @default(now())
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, restaurantId])
+}
+
+model Menu {
+  id               String     @id @default(cuid())
+  restaurantId     String
+  pdfPath          String
+  originalFileName String
+  isCurrent        Boolean    @default(true)
+  uploadedAt       DateTime   @default(now())
+  restaurant       Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}
+
+// Optional database-backed PDF storage. Used when no external blob store is
+// configured, so the app runs anywhere that has a Postgres database (Render,
+// Railway, Fly, Vercel, …) without a separate file-storage service. A Menu row
+// points at one of these via pdfPath = "db:<MenuFile.id>".
+model MenuFile {
+  id          String   @id @default(cuid())
+  data        Bytes
+  contentType String   @default("application/pdf")
+  createdAt   DateTime @default(now())
+}
+
+model Booking {
+  id           String     @id @default(cuid())
+  restaurantId String
+  name         String
+  email        String
+  phone        String?
+  partySize    Int
+  dateTime     DateTime
+  status       String     @default("PENDING") // PENDING | CONFIRMED | CANCELLED
+  notes        String?
+  createdAt    DateTime   @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, dateTime])
+}
+
+model CreditBalance {
+  id              String     @id @default(cuid())
+  restaurantId    String     @unique
+  tokensRemaining Int        @default(0)
+  updatedAt       DateTime   @updatedAt
+  restaurant      Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+}
+
+model CreditLedger {
+  id           String     @id @default(cuid())
+  restaurantId String
+  delta        Int // positive on top-up, negative on AI usage
+  reason       String // TOPUP | AI_USAGE
+  tokensIn     Int? // model input tokens (AI_USAGE)
+  tokensOut    Int? // model output tokens (AI_USAGE)
+  paymentId    String?
+  note         String?
+  createdAt    DateTime   @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, createdAt])
+}
+
+model Payment {
+  id              String     @id @default(cuid())
+  restaurantId    String
+  stripeSessionId String     @unique
+  amountChf       Int // in CHF cents, e.g. 500 = 5.00 CHF
+  method          String     @default("twint")
+  status          String     @default("PENDING") // PENDING | PAID | FAILED
+  tokensGranted   Int        @default(0)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  restaurant      Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}

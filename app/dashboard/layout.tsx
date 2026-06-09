@@ -5,6 +5,9 @@ import { getCurrentUserRestaurant } from "@/lib/tenant";
 import { getBalance } from "@/lib/credits";
 import { signOutAction } from "./actions";
 
+// Dashboard always reflects current data (balance, bookings, saved settings).
+export const dynamic = "force-dynamic";
+
 export default async function DashboardLayout({
   children,
 }: {

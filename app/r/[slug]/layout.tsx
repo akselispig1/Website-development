@@ -4,6 +4,10 @@ import { getRestaurantBySlug } from "@/lib/tenant";
 import { parseContent, parseTheme } from "@/lib/schemas";
 import { themeToCssVars } from "./theme";
 
+// Always render with the latest data so owner/AI edits show immediately
+// (no stale CDN/full-route cache on Vercel). Applies to all /r/[slug] pages.
+export const dynamic = "force-dynamic";
+
 export default async function RestaurantLayout({
   children,
   params,
